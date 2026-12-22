@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juega gratis a Ruta fantasma: la huida de la Cometa</title>
+<meta name="description" content="Prueba online un caso de Ruta fantasma. Sigue los avistamientos, descarta rutas y descubre dónde atrapar a la fugitiva. Desde el móvil o el ordenador, sin registro.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tintadespierta.es/ruta/minicaso/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+.jg{--ac:#FFF800;--act:#111;max-width:1080px;margin:0 auto;padding:0 16px 48px}
+.jg h1,.jg h2{font-family:"Arial Narrow","Roboto Condensed",Impact,system-ui,sans-serif;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.jg h1{font-size:clamp(32px,7vw,54px);text-transform:uppercase}
+.jg h2{font-size:26px}
+.jg p{margin:0 0 12px}
+.cab{background:var(--ac);color:var(--act);margin:0 -16px 22px;padding:26px 20px 24px}
+.cab .et{font-weight:700;margin:0 0 6px}
+.cab p:last-child{margin:0;max-width:62ch}
+.jg button,.jg [role=button]{-webkit-tap-highlight-color:transparent}
+.jg button{font:inherit;font-weight:700;min-height:46px;padding:9px 18px;border-radius:8px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;touch-action:manipulation}
+.jg button.pri{background:#111;color:#fff}
+.jg button:disabled{opacity:.4;cursor:default}
+.jg button:focus-visible,.jg a:focus-visible,.jg input:focus-visible,.jg [tabindex]:focus-visible{outline:3px solid #0A3CE0;outline-offset:2px}
+.caja{border:2px solid #111;border-radius:10px;padding:14px 16px;background:#fff}
+.msg{border-radius:8px;padding:10px 14px;margin:12px 0 0;font-weight:600;background:#f1f1f1}
+.msg:empty{display:none}
+.msg.ok{background:#d9f5dd}.msg.mal{background:#ffe1de}.msg.av{background:#fff3c4}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.jg details{border:1px solid #bbb;border-radius:8px;padding:10px 14px;margin:14px 0}
+.jg summary{font-weight:700;cursor:pointer}
+.jg details ol,.jg details ul{margin:10px 0 0;padding-left:22px}
+.jg details li{margin:6px 0}
+.final{background:var(--ac);color:var(--act);border-radius:12px;padding:22px 20px;margin-top:20px}
+.final a.bt{display:inline-block;background:#111;color:#fff;font-weight:700;padding:13px 22px;border-radius:8px;text-decoration:none;margin:4px 8px 4px 0}
+.reini{background:none!important;border:0!important;text-decoration:underline;font-weight:400!important;padding:8px 0!important}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.rf .juego{display:grid;gap:18px}
+.rf .turno{background:#111;color:#fff;border-radius:10px;padding:14px 16px}
+.rf .turno b{color:#FFF800;display:block;font-size:15px}
+.rf .turno span{font-size:21px;font-weight:700;line-height:1.25;display:block}
+.rf .turno small{display:block;margin-top:6px;font-size:15px;color:#ddd}
+.rf .mapa{border:2px solid #111;border-radius:10px;background:#fff;padding:6px}
+.rf svg{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rf .pl{cursor:pointer}.rf .pl circle.f{fill:#fff;stroke:#111;stroke-width:2.5}
+.rf .pl.rec circle.f{fill:#111}.rf .pl.rec text.n{fill:#fff}
+.rf .pl.act circle.f{fill:#FFF800;stroke-width:4}.rf .pl.act text.n{fill:#111}
+.rf .pl.op circle.f{fill:#bdf0c4;stroke:#0b6b1f;stroke-width:4}
+.rf .pl:focus{outline:none}.rf .pl:focus-visible circle.f{stroke:#0A3CE0;stroke-width:5}
+.rf .ley{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;padding:6px 8px 4px}
+.rf .ley svg{width:46px;height:12px;display:inline-block;vertical-align:middle;margin-right:5px}
+.rf .rutas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.rf .rutas li{border:2px solid #aaa;border-radius:9px;padding:9px 12px;cursor:pointer;background:#fff;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:48px}
+.rf .rutas li.sel{border-color:#111;box-shadow:inset 7px 0 0 #FFF800,inset 8px 0 0 #111;padding-left:20px}
+.rf .rutas li.err{background:#ffe1de}
+.rf .rutas .r{font-weight:700;font-variant-numeric:tabular-nums}
+.rf .rutas .o{background:#bdf0c4;border-radius:6px;padding:1px 8px;font-weight:700}
+.rf .rutas .t{background:#eee;border-radius:6px;padding:1px 8px}
+.rf .rutas .x{margin-left:auto;min-height:38px;padding:4px 12px;font-size:15px}
+.rf .muertas{color:#666;font-size:15px;margin:10px 0 0;padding:0;list-style:none}
+.rf .muertas s{font-variant-numeric:tabular-nums}
+@media(min-width:860px){.rf .juego{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.rf .juego .izq{position:sticky;top:12px;order:0}}
+@media(max-width:859px){.rf .izq{order:2}.rf .der{display:contents}.rf .turno{order:0}.rf .bl-rutas{order:1}.rf .bl-bot{order:3}}
+
+</style>
+<link rel="icon" href="/assets/logo.webp"><style id="td-game-chrome">
+/* Estilos limitados a la cabecera y el pie; los juegos conservan sus estilos originales. */
+:is(#td-site-header,#td-site-footer){box-sizing:border-box;font:18px/1.6 system-ui,sans-serif;letter-spacing:normal;color:#211b24}
+:is(#td-site-header,#td-site-footer) .wrap{width:min(100% - 2rem,64rem);margin-inline:auto}
+#td-site-header{border-bottom:1px solid #d8cbd4;background:#fff9ee}
+#td-site-header .nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.6rem 0}
+#td-site-header .brand{display:flex;align-items:center;gap:.5rem;color:#211b24;font:700 1rem Georgia,serif;text-decoration:none}
+#td-site-header .brand img{width:44px;height:52px;object-fit:contain}
+#td-site-header nav{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap}
+#td-site-header nav>a{min-height:44px;display:inline-flex;align-items:center;font-size:.95rem;font-weight:700;color:#681f48;text-underline-offset:.2em}
+#td-site-footer{background:#211b24;color:white;padding:1.5rem 0}
+#td-site-footer a{color:white;display:inline-flex;min-height:44px;align-items:center;margin-right:1rem;text-underline-offset:.2em}
+#td-site-footer .td-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1rem}
+:is(#td-site-header,#td-site-footer) .td-social{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;flex-shrink:0}
+:is(#td-site-header,#td-site-footer) .td-social a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:8px;color:inherit;text-decoration:none}
+:is(#td-site-header,#td-site-footer) .td-social svg{display:block;width:23px;height:23px;flex-shrink:0}
+:is(#td-site-header,#td-site-footer) a:focus-visible{outline:3px solid #145954;outline-offset:4px}
+@media(max-width:400px){#td-site-header .brand{font-size:.9rem}}
+</style></head>
+<body><header id="td-site-header"><div class="wrap nav"><a class="brand" href="/" aria-label="Tinta Despierta Ediciones, inicio"><img src="/assets/logo.webp" width="44" height="52" alt="">Tinta Despierta Ediciones</a><nav aria-label="Navegación principal"><a href="/libros/">Libros</a><a href="/#pruebas">Juega gratis</a><span class="td-social" aria-label="Redes sociales"><a href="https://www.instagram.com/tintadespiertaediciones" target="_blank" rel="noopener" aria-label="Instagram de Tinta Despierta (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.facebook.com/tintadespierta" target="_blank" rel="noopener" aria-label="Facebook de Tinta Despierta (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-9h3l.5-3.5h-3.5V7.25c0-1 .3-1.75 1.8-1.75H17V2.4A22 22 0 0 0 14.5 2C12 2 10 3.5 10 6.5v3H7V13h3v9z"/></svg></a></span></nav></div></header>
+<main class="jg rf" id="contenido">
+<header class="cab">
+<p class="et">Caso de prueba · gratis · unos minutos</p>
+<h1>La huida de la Cometa</h1>
+<p>Nunca la ves. Pero sabes por dónde va. Juega aquí a un caso de <em>Ruta fantasma</em>, desde el móvil o el ordenador.</p>
+</header>
+<section id="intro">
+<p>Han robado el reloj de bolsillo del alcalde de Marazul. La ladrona, a la que todos llaman la Cometa, huye por la ciudad y nadie consigue verla. A Mara Grant solo le llegan avisos sueltos: ha ido por una calle, ha cambiado de barrio…</p>
+<p>Salió de uno de estos tres lugares: el <strong>Muelle (1)</strong>, la <strong>Aduana (3)</strong> o el <strong>Mirador (11)</strong>. Mara necesita saber dónde estará al acabar el turno 4.</p>
+<h2>Cómo se juega</h2>
+<ol>
+<li>En cada turno avanza <strong>un tramo</strong>: la línea que une dos lugares.</li>
+<li>Lee el aviso del turno. En cada ruta, toca en el mapa <strong>todos</strong> los lugares a los que pudo llegar. Verás la letra del tramo y el número: «C4» es «por calle hasta el 4».</li>
+<li>Si una ruta no tiene ningún movimiento que cumpla el aviso, <strong>táchala</strong>.</li>
+<li>Nunca vuelve a un lugar de su propia ruta, ni al de salida.</li>
+</ol>
+<div class="fila"><button class="pri" id="empezar">Empezar el caso</button></div>
+</section>
+<section id="juego" hidden>
+<div class="juego">
+<div class="izq"><div class="mapa"><svg id="mapa" viewBox="0 0 400 430" role="group" aria-label="Mapa de Marazul"></svg>
+<div class="ley"><span><svg viewBox="0 0 46 12"><path d="M2 6H44" stroke="#111" stroke-width="4"/></svg>Calle (C)</span><span><svg viewBox="0 0 46 12"><path d="M2 6H44" stroke="#111" stroke-width="4" stroke-dasharray="11 6"/></svg>Tranvía (T)</span><span><svg viewBox="0 0 46 12"><path d="M2 6H44" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-dasharray=".1 8"/></svg>Sendero (S)</span></div></div><div class="msg" id="msg" role="status"></div></div>
+<div class="der">
+<div class="turno" id="turno" aria-live="polite"></div>
+<div class="bl-rutas"><strong id="rtit"></strong><ul class="rutas" id="rutas"></ul><ul class="muertas" id="muertas"></ul></div>
+<div class="bl-bot"><div class="fila"><button class="pri" id="comprobar">Comprobar el turno</button><button id="ayuda">Dame una ayuda</button></div>
+<details><summary>Recordar las reglas</summary><ul>
+<li>Un tramo por turno. No se queda quieta ni salta lugares.</li>
+<li>No repite ningún lugar de su propia ruta.</li>
+<li>Cada franja gris es un barrio: Puerto, Centro y Colina.</li>
+<li>Guarda todas las opciones que cumplan el aviso. Al final solo quedará una ruta.</li></ul></details>
+<button class="reini" id="reiniciar">Empezar de nuevo</button></div>
+</div></div>
+</section>
+<section class="final" id="final" hidden tabindex="-1">
+<h2>¡La has atrapado en el Mercado!</h2>
+<p>Salió de la Aduana, fue por una calle hasta el Faro, subió por el sendero al Teatro, cogió el tranvía a la Plaza y terminó en el Mercado, a pie y con el reloj en el bolsillo. Marcaba la hora exacta de su detención.</p>
+<p><strong>Ruta: 3 → 4 → 8 → 7 → 6.</strong> Calle, sendero, tranvía y calle.</p>
+<p>En <em>Ruta fantasma</em> te esperan 64 casos, cada uno con su mapa, de fácil a experto.</p>
+<a class="bt" id="cta" href="https://www.amazon.es/dp/B0HX9WX2GG">Comprar en Amazon</a><button id="otra">Jugar otra vez</button>
+</section>
+</main>
+
+<script>
+(function(){
+const TRAMOS=[[1, 2, "C"], [2, 3, "T"], [3, 4, "C"], [5, 6, "C"], [6, 7, "C"], [7, 8, "T"], [9, 10, "C"], [10, 11, "T"], [1, 5, "T"], [3, 7, "S"], [4, 8, "S"], [5, 9, "S"], [6, 10, "S"], [7, 10, "T"], [7, 11, "C"], [8, 11, "S"]];
+const POS={1:[55,372],2:[150,348],3:[250,374],4:[328,350],5:[45,228],6:[145,205],7:[248,232],8:[334,208],9:[95,82],10:[200,60],11:[305,84]};
+const NOM={1:"Muelle",2:"Lonja",3:"Aduana",4:"Faro",5:"Estación",6:"Mercado",7:"Plaza",8:"Teatro",9:"Jardín",10:"Museo",11:"Mirador"};
+const TIPO={C:"calle",T:"tranvía",S:"sendero"};
+const barrio=n=>n<5?"Puerto":n<9?"Centro":"Colina";
+const SALIDAS=[1,3,11];
+const AVISOS=[
+ {t:"Va por una calle.",ok:(a,b,k)=>k==="C",m:"Busca solo líneas continuas."},
+ {t:"Llega a un lugar con número par.",ok:(a,b)=>b%2===0,m:"Mira el número del lugar al que llega, no el de partida."},
+ {t:"No usa el sendero.",ok:(a,b,k)=>k!=="S",m:"Valen las calles y los tranvías, pero no las líneas de puntos."},
+ {t:"No sale del barrio en el que está.",ok:(a,b)=>barrio(a)===barrio(b),m:"El lugar de partida y el de llegada tienen que estar en la misma franja."}];
+const V={};Object.keys(POS).forEach(n=>V[n]=[]);
+TRAMOS.forEach(([a,b,k])=>{V[a].push([b,k]);V[b].push([a,k])});
+const tramo=(a,b)=>(V[a].find(x=>x[0]===b)||[])[1];
+const $=id=>document.getElementById(id);
+const CL="rf-minicaso-v1";
+let e;
+const nuevo=()=>({ini:false,t:0,filas:SALIDAS.map(s=>({r:[s],op:[],x:false})),sel:0,m:[],fin:false});
+const guarda=()=>{try{localStorage.setItem(CL,JSON.stringify(e))}catch(_){}};
+try{e=JSON.parse(localStorage.getItem(CL))}catch(_){}
+if(!e||!e.filas)e=nuevo();
+const ult=f=>f.r[f.r.length-1];
+const buenas=f=>V[ult(f)].filter(([b,k])=>!f.r.includes(b)&&AVISOS[e.t].ok(ult(f),b,k)).map(x=>x[0]);
+const texto=r=>r.map((n,i)=>i?tramo(r[i-1],n)+n:n).join(" → ");
+function msg(t,c){$("msg").textContent=t||"";$("msg").className="msg "+(c||"")}
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x}
+const mapa=$("mapa");
+[["Colina",20,112],["Centro",156,112],["Puerto",300,112]].forEach(([n,y,h])=>{el("rect",{x:4,y:y,width:392,height:h,rx:10,fill:"#e6e6e6"},mapa);const t=el("text",{x:390,y:y+16,"text-anchor":"end","font-size":12,"font-weight":700,fill:"#555"},mapa);t.textContent=n.toUpperCase()});
+const lin={};
+TRAMOS.forEach(([a,b,k])=>{const d=`M${POS[a]} L${POS[b]}`;
+ lin[a+"-"+b]=el("path",{d:d,stroke:"#FFF800","stroke-width":13,"stroke-linecap":"round",fill:"none",opacity:0},mapa);
+ const p={d:d,stroke:"#111","stroke-width":k==="S"?4.6:3.8,fill:"none"};
+ if(k==="T")p["stroke-dasharray"]="11 6";if(k==="S"){p["stroke-dasharray"]=".1 8.5";p["stroke-linecap"]="round"}
+ el("path",p,mapa)});
+const nod={};
+Object.keys(POS).map(Number).forEach(n=>{const [x,y]=POS[n],g=el("g",{class:"pl",tabindex:0,role:"button","aria-label":NOM[n]+", número "+n+", barrio "+barrio(n)},mapa);
+ el("circle",{cx:x,cy:y,r:27,fill:"transparent"},g);el("circle",{class:"f",cx:x,cy:y,r:17},g);
+ const t=el("text",{class:"n",x:x,y:y+5.5,"text-anchor":"middle","font-size":16,"font-weight":800},g);t.textContent=n;
+ const l=el("text",{x:x,y:y+34,"text-anchor":"middle","font-size":14,"font-weight":600,stroke:"#e6e6e6","stroke-width":5,"paint-order":"stroke",fill:"#111"},g);l.textContent=NOM[n];
+ g.addEventListener("click",()=>toca(n));g.addEventListener("keydown",v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();toca(n)}});nod[n]=g});
+function toca(n){
+ if(e.fin)return;const f=e.filas[e.sel],a=ult(f);
+ if(n===a){msg("Ahora está en "+NOM[n]+" ("+n+"). Toca un lugar al que pueda llegar.","av");return}
+ if(!tramo(a,n)){msg("No hay ningún tramo directo entre el "+a+" y el "+n+".","av");return}
+ if(f.r.includes(n)){msg("Esta ruta ya ha pasado por el "+n+": no puede volver.","av");return}
+ f.x=false;f.err=false;f.op=f.op.includes(n)?f.op.filter(x=>x!==n):f.op.concat(n);msg("");pinta()}
+function pinta(){
+ $("intro").hidden=e.ini;$("juego").hidden=!e.ini;$("final").hidden=!e.fin;
+ $("comprobar").disabled=$("ayuda").disabled=e.fin;
+ if(!e.ini)return;
+ const T=$("turno");T.textContent="";
+ const b=document.createElement("b"),s=document.createElement("span"),q=document.createElement("small");
+ b.textContent="AVISO DEL TURNO "+(e.t+1)+" DE 4";s.textContent=AVISOS[e.t].t;
+ q.textContent=e.fin?"Caso resuelto.":(e.t?"Turno anterior correcto. "+(e.filas.length===1?"Queda 1 ruta":"Quedan "+e.filas.length+" rutas")+". ":"")+"Toca en el mapa todos los lugares a los que pudo llegar en cada ruta. Si no hay ninguno, táchala.";
+ T.append(b,s,q);
+ $("rtit").textContent=e.fin?"La única ruta que encaja":e.filas.length>1?"Rutas posibles: elige una y sigue en el mapa":"Ruta posible";
+ const U=$("rutas");U.textContent="";
+ e.filas.forEach((f,i)=>{const li=document.createElement("li");li.className=(i===e.sel&&!e.fin?"sel ":"")+(f.err?"err":"");li.tabIndex=0;li.setAttribute("role","button");li.setAttribute("aria-pressed",i===e.sel);
+  const r=document.createElement("span");r.className="r";r.textContent=(f.r.length===1?"Sale del ":"")+texto(f.r);li.append(r);
+  f.op.forEach(n=>{const o=document.createElement("span");o.className="o";o.textContent="→ "+tramo(ult(f),n)+n;li.append(o)});
+  if(f.x){const o=document.createElement("span");o.className="t";o.textContent="tachada";li.append(o);r.style.textDecoration="line-through"}
+  if(!e.fin){const x=document.createElement("button");x.className="x";x.type="button";x.textContent=f.x?"Recuperar":"Tachar";
+   x.addEventListener("click",v=>{v.stopPropagation();f.x=!f.x;f.err=false;if(f.x)f.op=[];e.sel=i;msg("");pinta()});x.addEventListener("keydown",v=>v.stopPropagation());li.append(x)}
+  const el2=()=>{if(e.fin)return;e.sel=i;msg("");pinta()};li.addEventListener("click",el2);li.addEventListener("keydown",v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();el2()}});U.append(li)});
+ const M=$("muertas");M.textContent="";e.m.forEach(m=>{const li=document.createElement("li"),x=document.createElement("s");x.textContent=texto(m.r);li.append(x," · tachada en el turno "+m.t);M.append(li)});
+ const f=e.filas[e.sel]||e.filas[0];
+ for(const n in nod){const k=+n;nod[n].setAttribute("class","pl"+(k===ult(f)?" act":f.r.includes(k)?" rec":f.op.includes(k)?" op":""))}
+ for(const k in lin)lin[k].setAttribute("opacity",0);
+ for(let i=1;i<f.r.length;i++){const a=f.r[i-1],c=f.r[i];(lin[a+"-"+c]||lin[c+"-"+a]).setAttribute("opacity",1)}
+ guarda()}
+function comprobar(){
+ let mal=-1,txt="";
+ e.filas.forEach((f,i)=>{f.err=false;const g=buenas(f),so=f.op.filter(n=>!g.includes(n)),fa=g.filter(n=>!f.op.includes(n));let t="";
+  if(!f.op.length&&!f.x)t="falta decidir: marca a dónde pudo ir o táchala.";
+  else if(f.x&&g.length)t="no la taches todavía: hay algún movimiento que cumple el aviso.";
+  else if(so.length)t="el "+so[0]+" no cumple el aviso.";
+  else if(fa.length)t="falta alguna opción.";
+  if(t){f.err=true;if(mal<0){mal=i;txt="Ruta "+texto(f.r)+": "+t}}});
+ if(mal>=0){e.sel=mal;pinta();msg(txt,"mal");return}
+ const nf=[];e.filas.forEach(f=>{if(f.x)e.m.push({r:f.r,t:e.t+1});f.op.sort((a,b)=>a-b).forEach(n=>nf.push({r:f.r.concat(n),op:[],x:false}))});
+ e.filas=nf;e.sel=0;
+ if(e.t===3){e.fin=true;pinta();msg("");$("final").focus({preventScroll:true});$("final").scrollIntoView({behavior:"smooth",block:"center"});return}
+ e.t++;pinta();msg("");
+ $("turno").scrollIntoView({behavior:"smooth",block:"start"})}
+function ayuda(){const f=e.filas[e.sel],a=ult(f),v=V[a].filter(x=>!f.r.includes(x[0])).sort((x,y)=>x[0]-y[0]);
+ msg(AVISOS[e.t].m+" Desde el "+a+" ("+NOM[a]+") puede ir "+v.map(([b,k])=>"al "+b+" ("+TIPO[k]+", "+barrio(b)+")").join(", ").replace(/, ([^,]*, [^,]*)$/,v.length>1?" o $1":", $1")+".","av")}
+function reinicia(ini){e=nuevo();e.ini=ini;msg("");pinta();$("contenido").scrollIntoView()}
+$("empezar").addEventListener("click",()=>{e.ini=true;pinta();$("juego").scrollIntoView({behavior:"smooth"})});
+$("comprobar").addEventListener("click",comprobar);$("ayuda").addEventListener("click",ayuda);
+$("reiniciar").addEventListener("click",()=>reinicia(false));$("otra").addEventListener("click",()=>reinicia(true));
+pinta();
+})();
+
+</script>
+<footer id="td-site-footer"><div class="wrap"><strong>Tinta Despierta Ediciones</strong><br><a href="mailto:hola@tintadespierta.es">hola@tintadespierta.es</a><br><a href="/libros/">Libros</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Política de privacidad</a><div class="td-footer-links"><span class="td-social" aria-label="Redes sociales"><a href="https://www.instagram.com/tintadespiertaediciones" target="_blank" rel="noopener" aria-label="Instagram de Tinta Despierta (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.facebook.com/tintadespierta" target="_blank" rel="noopener" aria-label="Facebook de Tinta Despierta (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-9h3l.5-3.5h-3.5V7.25c0-1 .3-1.75 1.8-1.75H17V2.4A22 22 0 0 0 14.5 2C12 2 10 3.5 10 6.5v3H7V13h3v9z"/></svg></a></span></div></div></footer></body>
+</html>
